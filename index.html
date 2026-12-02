@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>MPO Config Builder</title>
-<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600;700&family=Syne:wght@400;600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600;700&family=Syne:wght@400;600;700;800&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
 :root {
   --amber:      #f59e0b;
@@ -686,6 +686,56 @@ input[type=checkbox] { display: none; }
   .stat-row { flex-wrap: wrap; }
   .rule-priority-badge { display: none; }
 }
+
+/* ═══ UX pass ═══ */
+:root{--text2:#a6acbf;--text3:#7d849a;--body:'IBM Plex Sans',system-ui,sans-serif}
+html{font-size:106.25%}
+body{background-image:none}
+body::before,.hero::before,.hero::after,.hero-eyebrow{display:none}
+:focus-visible{outline:2px solid var(--amber);outline-offset:2px}
+code{font-family:var(--mono)}
+.progress-bar-wrap{margin-bottom:0}
+/* compact hero: the tool is above the fold */
+.hero{padding:26px 32px 28px}
+.hero h1{font-size:clamp(1.7rem,3.2vw,2.3rem);letter-spacing:-.8px;margin-bottom:8px}
+.hero-desc{font-family:var(--body);font-size:.95rem;margin-bottom:18px;max-width:560px}
+/* two-column workspace: rules left, live file right */
+.main{max-width:1320px;display:grid;grid-template-columns:minmax(0,1fr) 460px;gap:0 28px;align-items:start;padding:28px 32px 80px}
+#cardSettings,#cardRules{grid-column:1}
+#cardDownload{grid-column:2;grid-row:1/span 2;position:sticky;top:72px;max-height:calc(100vh - 92px);overflow:auto;border-top:1px solid var(--border)}
+.preview-code{max-height:46vh;min-height:200px}
+.install-box{margin-bottom:14px}
+/* readable text */
+.field-hint,.field-note,.notice,.toggle-info span,.preset-desc,.install-box,.sh-sub,.import-zone p,.rules-empty p,.tt-b{font-family:var(--body)}
+.field-hint,.toggle-info span,.preset-desc,.notice,.install-box{font-size:.86rem;line-height:1.6}
+.field-note,.sh-sub{font-size:.8rem}
+.dlabel,.clabel,.stat-label{text-transform:none;letter-spacing:.2px;font-family:var(--body);font-size:.82rem;font-weight:600;color:var(--text2)}
+.dlabel{margin:32px 0 14px}
+.tag,.kbd,.sh-badge,.rule-en-label,.rule-priority-badge,.rule-open-btn,.preview-fname,.preview-copy-btn,.sort-label,.sort-btn,.search-count,.rule-header-text span{font-size:.74rem}
+.hbtn{font-size:.78rem}
+.hbtn.primary{background:var(--amber);border-color:var(--amber);color:#000;font-weight:700}
+.hbtn.primary:hover{background:#fbbf24;color:#000}
+/* controls */
+.toggle-row:focus-visible,.preset:focus-visible,.section-header:focus-visible,.rule-header-text:focus-visible,.rule-enabled-toggle:focus-visible{outline:2px solid var(--amber);outline-offset:-2px}
+.rule-card{animation:none}
+.rule-header:hover{background:var(--surface2)}
+.rule-open-btn{min-width:64px;display:flex;align-items:center;justify-content:center}
+.status-pill{margin-left:auto;font-family:var(--mono);font-size:.74rem;font-weight:600;padding:3px 10px;background:transparent;border:1px solid rgba(16,185,129,.4);color:var(--green);cursor:pointer}
+.status-pill.warn{color:var(--amber);border-color:rgba(245,158,11,.5)}
+.status-pill.err{color:#f87171;border-color:rgba(239,68,68,.5)}
+.toast.has-undo{pointer-events:auto}
+.toast-undo{background:rgba(0,0,0,.15);border:1px solid rgba(0,0,0,.4);color:#000;font:inherit;padding:2px 10px;cursor:pointer}
+.toast-undo:hover{background:rgba(0,0,0,.3)}
+@media(max-width:1100px){
+  .main{display:block}
+  #cardDownload{position:static;max-height:none;overflow:visible;margin-top:16px}
+  .header-path{display:none}
+}
+@media(max-width:700px){
+  .header{padding:0 12px}.brand-name{display:none}.header-brand{padding-right:12px;margin-right:12px}
+  .hbtn{padding:0 9px}.main{padding:16px 12px 60px}.hero{padding:20px 16px}
+}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
@@ -703,10 +753,10 @@ input[type=checkbox] { display: none; }
     <span class="seg">config.yml</span>
   </div>
   <div class="header-actions">
-    <button class="hbtn" onclick="clearAll()" title="Clear all rules">✕ CLEAR</button>
-    <button class="hbtn" onclick="openImportModal()" title="Import existing config">↑ IMPORT</button>
-    <button class="hbtn" onclick="copyYAML()">⎘ COPY</button>
-    <button class="hbtn" onclick="downloadYAML()">⬇ DOWNLOAD</button>
+    <button class="hbtn" onclick="clearAll()" title="Clear all rules">Clear all</button>
+    <button class="hbtn" onclick="openImportModal()" title="Import existing config">Import</button>
+    <button class="hbtn" onclick="copyYAML()">Copy</button>
+    <button class="hbtn primary" onclick="downloadYAML()">Download</button>
   </div>
 </header>
 
@@ -718,7 +768,7 @@ input[type=checkbox] { display: none; }
   <div class="hero-inner">
     <div class="hero-eyebrow">Config Builder</div>
     <h1>Build your <span class="hi">config.yml</span><br><span class="lo">without touching code</span></h1>
-    <p class="hero-desc">// Configure MyPlaceholderOverride visually, step by step.<br>// Download your file and drop it on the server — done.</p>
+    <p class="hero-desc">Configure MyPlaceholderOverride visually, step by step.<br>Download your file and drop it on the server — done.</p>
     <div class="hero-steps">
       <div class="hero-step now" id="ps1"><div class="n">01</div>Settings</div>
       <div class="hero-step" id="ps2"><div class="n">02</div>Rules</div>
@@ -729,12 +779,12 @@ input[type=checkbox] { display: none; }
 
 <div class="main">
 
-  <div class="section open" id="cardSettings">
+  <div class="section" id="cardSettings">
     <div class="section-header" onclick="toggleCard('cardSettings')">
       <div class="sh-num">01</div>
       <div class="sh-content">
         <div class="sh-title">General Settings</div>
-        <div class="sh-sub">// cache · debug · storage — defaults work for most servers</div>
+        <div class="sh-sub">cache · return value · debug · storage — defaults work for most servers</div>
       </div>
       <div class="sh-right">
         <div class="sh-arrow">▼</div>
@@ -769,6 +819,33 @@ input[type=checkbox] { display: none; }
         </div>
       </div>
 
+      <div class="dlabel">Return value &amp; nested placeholders</div>
+      <div class="toggle-row on" id="togRvPh" onclick="toggleCheck('cbRvPh','togRvPh')">
+        <div class="toggle-info">
+          <strong>Resolve placeholders in return value</strong>
+          <span>Lets a return value contain placeholders, e.g. <code>&amp;a%player_name% is online</code>. Applies to every rule.</span>
+        </div>
+        <div class="sw"></div>
+        <input type="checkbox" id="cbRvPh" checked>
+      </div>
+      <div class="toggle-row on" id="togRvCol" onclick="toggleCheck('cbRvCol','togRvCol')">
+        <div class="toggle-info">
+          <strong>Color codes in return value</strong>
+          <span>Translates <code>&amp;a</code> <code>&amp;l</code> and hex <code>&amp;#RRGGBB</code> (hex needs a 1.16+ server). Applies to every rule.</span>
+        </div>
+        <div class="sw"></div>
+        <input type="checkbox" id="cbRvCol" checked>
+      </div>
+      <div class="field">
+        <div class="field-label">
+          <strong>Max nesting depth</strong> <span class="tag tag-opt">number</span>
+          <div class="tt"><div class="tt-i">?</div><div class="tt-b">How deep <code>%override_...%</code> placeholders can call each other. Circular references are always detected and stopped, whatever this value is.</div></div>
+        </div>
+        <div class="field-hint">Only matters if your rules use <code>%override_...%</code> inside conditions or return values.</div>
+        <input type="number" id="maxDepth" value="5" min="1" max="20">
+        <div class="field-note">Recommended: <code>5</code></div>
+      </div>
+
       <div class="dlabel">Debug</div>
       <div class="toggle-row" id="togDebug" onclick="toggleCheck('cbDebug','togDebug')">
         <div class="toggle-info">
@@ -799,6 +876,7 @@ input[type=checkbox] { display: none; }
           <div class="field"><div class="field-label"><strong>Username</strong></div><input type="text" id="mysqlUser" value="root" class="mono"></div>
         </div>
         <div class="field"><div class="field-label"><strong>Password</strong></div><input type="password" id="mysqlPass" placeholder="Leave empty if none"></div>
+        <div class="field-note">Rules are stored in <code>placeholder_rules</code> and their conditions in <code>placeholder_conditions</code> (one row per condition, any character allowed in values). Tables are created automatically on first start.</div>
       </div>
 
     </div>
@@ -809,7 +887,7 @@ input[type=checkbox] { display: none; }
       <div class="sh-num">02</div>
       <div class="sh-content">
         <div class="sh-title">Rules</div>
-        <div class="sh-sub">// what to show instead of a placeholder value, based on conditions</div>
+        <div class="sh-sub">what to show instead of a placeholder value, based on conditions</div>
       </div>
       <div class="sh-right">
         <div class="sh-badge" id="ruleCountBadge" style="display:none">0 rules</div>
@@ -836,6 +914,8 @@ input[type=checkbox] { display: none; }
         <div class="preset" onclick="addPreset('nether')"><div class="preset-emoji">🌋</div><div class="preset-name">Nether World</div><div class="preset-desc">Show "Inferno" while the player is in the Nether</div></div>
         <div class="preset" onclick="addPreset('vip')"><div class="preset-emoji">👑</div><div class="preset-name">VIP Rank</div><div class="preset-desc">Show "VIP" if LuckPerms primary group is "vip"</div></div>
         <div class="preset" onclick="addPreset('level')"><div class="preset-emoji">⭐</div><div class="preset-name">High Level</div><div class="preset-desc">Show "Veteran" when XP level exceeds 30</div></div>
+        <div class="preset" onclick="addPreset('ping')"><div class="preset-emoji">📶</div><div class="preset-name">Lag Warning</div><div class="preset-desc">Red "180ms (lag)" with the real ping when it exceeds 150</div></div>
+        <div class="preset" onclick="addPreset('hex')"><div class="preset-emoji">🎨</div><div class="preset-name">Hex Color</div><div class="preset-desc">Orange "Builder" with a hex color in creative mode (1.16+)</div></div>
         <div class="preset" onclick="addPreset('blank')"><div class="preset-emoji">➕</div><div class="preset-name">Blank Rule</div><div class="preset-desc">Start from scratch and build a custom rule</div></div>
       </div>
 
@@ -848,7 +928,7 @@ input[type=checkbox] { display: none; }
           <div class="search-count" id="searchCount"></div>
         </div>
         <div class="sort-bar">
-          <div class="sort-label">SORT</div>
+          <div class="sort-label">Sort by</div>
           <button class="sort-btn active" id="sortDefault" onclick="sortRules('default')">Default</button>
           <button class="sort-btn" id="sortAlpha" onclick="sortRules('alpha')">A→Z</button>
           <button class="sort-btn" id="sortPriority" onclick="sortRules('priority')">Priority ↓</button>
@@ -870,7 +950,7 @@ input[type=checkbox] { display: none; }
       <div class="sh-num">03</div>
       <div class="sh-content">
         <div class="sh-title">Download & Install</div>
-        <div class="sh-sub">// live preview of your config file</div>
+        <div class="sh-sub">live preview of your config file</div>
       </div>
       <div class="sh-right">
         <div class="sh-arrow">▼</div>
@@ -893,9 +973,9 @@ input[type=checkbox] { display: none; }
           <div class="preview-bar">
             <div class="preview-dots"><span class="d1"></span><span class="d2"></span><span class="d3"></span></div>
             <div class="preview-fname">config.yml</div>
-            <div class="preview-live">LIVE</div>
+            <button class="status-pill" id="statusPill" onclick="switchTab('validate')" title="Open validation">✓ Valid</button>
             <div class="preview-actions">
-              <button class="preview-copy-btn" onclick="copyYAML()">⎘ COPY</button>
+              <button class="preview-copy-btn" onclick="copyYAML()">Copy</button>
             </div>
           </div>
           <pre class="preview-code" id="previewCode"></pre>
@@ -967,6 +1047,8 @@ const PRESETS = {
   nether:  {key:'nether_world',     placeholder:'%player_world%',            priority:5,  logic:'and', returnValue:'🔥 Inferno',   conditions:[{p:'%player_world%',type:'contains',val:'nether'}]},
   vip:     {key:'vip_rank',         placeholder:'%luckperms_primary_group%', priority:10, logic:'and', returnValue:'👑 VIP',       conditions:[{p:'%luckperms_primary_group%',type:'equals',val:'vip'}]},
   level:   {key:'veteran_level',    placeholder:'%player_level%',            priority:5,  logic:'and', returnValue:'⭐ Veteran',   conditions:[{p:'',type:'greater_than', val:'30'}]},
+  ping:    {key:'laggy_ping',     placeholder:'%player_ping%',           priority:5,  logic:'and', returnValue:'&c%player_ping%ms &7(lag)', conditions:[{p:'',type:'greater_than', val:'150'}]},
+  hex:     {key:'builder_mode',   placeholder:'%player_gamemode%',       priority:5,  logic:'and', returnValue:'&#FF8800Builder', conditions:[{p:'',type:'equals',val:'CREATIVE'}]},
   blank:   {key:'my_rule',          placeholder:'%player_name%',             priority:0,  logic:'and', returnValue:'Custom Value', conditions:[{p:'',type:'equals',val:''}]},
 };
 
@@ -986,6 +1068,7 @@ function addRule() { addPreset('blank'); }
 
 function toggleCard(id) {
   document.getElementById(id).classList.toggle('open');
+  syncA11y();
 }
 
 function toggleCheck(cbId, rowId) {
@@ -1006,7 +1089,7 @@ function toggleRule(id) {
   if(el) {
     el.classList.toggle('open', r.open);
     const btn = el.querySelector('.rule-open-btn');
-    if(btn) btn.textContent = r.open ? 'COLLAPSE ▲' : 'EXPAND ▼';
+    if(btn) btn.textContent = r.open ? 'Close' : 'Edit';
   }
 }
 
@@ -1032,7 +1115,7 @@ function upRule(id, key, val) {
   if(key === 'returnValue') {
     const hasReturn = val.trim() !== '';
     const prev = document.querySelector('[data-rrp="'+id+'"]');
-    if(prev) { prev.style.display = hasReturn ? 'flex' : 'none'; prev.querySelector('code').textContent = val; }
+    if(prev) { prev.style.display = hasReturn ? 'flex' : 'none'; prev.querySelector('code').innerHTML = mcPreview(val); }
   }
   if(key === 'key' || key === 'placeholder') {
     const el = document.getElementById('rc_'+id);
@@ -1093,7 +1176,7 @@ function removeRule(id) {
   if(r) deletedRuleStack.push(JSON.parse(JSON.stringify(r)));
   rules = rules.filter(x => x.id !== id);
   renderRules(); updatePreview();
-  showToast('✕ Rule deleted — Ctrl+Z to undo', 'warn');
+  showToast('Rule deleted', 'warn', true);
 }
 
 function duplicateRule(id, e) {
@@ -1125,15 +1208,16 @@ function changeRuleColor(id, ci) {
   }
 }
 
+function undoDelete() {
+  if(!deletedRuleStack.length) return;
+  rules.push(deletedRuleStack.pop());
+  renderRules(); updatePreview();
+  showToast('Rule restored', 'success');
+}
 document.addEventListener('keydown', e => {
-  if((e.ctrlKey || e.metaKey) && e.key === 'z') {
-    e.preventDefault();
-    if(deletedRuleStack.length > 0) {
-      const r = deletedRuleStack.pop();
-      rules.push(r);
-      renderRules(); updatePreview();
-      showToast('↩ Rule restored', 'success');
-    }
+  if(e.key === 'Escape') closeModal();
+  if((e.ctrlKey || e.metaKey) && !e.shiftKey && e.key.toLowerCase() === 'z' && !e.target.closest?.('input,textarea,select')) {
+    e.preventDefault(); undoDelete();
   }
 });
 
@@ -1151,6 +1235,7 @@ function renderRules() {
   updateStats();
   const q = document.getElementById('searchRules')?.value || '';
   if(q) filterRules(q);
+  kbdify();
 }
 
 function getDisplayRules() {
@@ -1184,7 +1269,7 @@ function renderRule(r) {
       <div class="rule-en-dot ${r.enabled===false?'off':''}"></div>
       <div class="rule-en-label">${r.enabled===false?'OFF':'ON'}</div>
     </div>
-    <div class="rule-open-btn" onclick="toggleRule(${r.id})">${r.open ? 'COLLAPSE ▲' : 'EXPAND ▼'}</div>
+    <div class="rule-open-btn" onclick="toggleRule(${r.id})">${r.open ? 'Close' : 'Edit'}</div>
   </div>
   <div class="rule-body">
     <div class="dlabel">Rule identity</div>
@@ -1221,9 +1306,10 @@ function renderRule(r) {
     <div class="dlabel">Return value</div>
     <div class="field">
       <div class="field-label"><strong>What to show when conditions are met</strong> <span class="tag tag-req">required</span></div>
-      <div class="field-hint">This text replaces the original placeholder value when all conditions below are true.</div>
+      <div class="field-hint">This text replaces the original placeholder value when the conditions are met. It can contain <code>%placeholders%</code> and color codes.</div>
       <input type="text" value="${esc(r.returnValue)}" placeholder="e.g. CRITICAL, VIP, Rich..." oninput="upRule(${r.id},'returnValue',this.value)">
-      <div class="result-preview" data-rrp="${r.id}" ${hasReturn?'':'style="display:none"'}>→ Result: <code>${esc(r.returnValue)}</code></div>
+      <div class="result-preview" data-rrp="${r.id}" ${hasReturn?'':'style="display:none"'}>→ Result: <code>${mcPreview(r.returnValue)}</code></div>
+      <div class="field-note">Colors: <code>&amp;a</code> <code>&amp;l</code> <code>&amp;#FF8800</code> (1.16+) &nbsp;·&nbsp; Placeholders: <code>%player_name%</code></div>
     </div>
 
     <div class="dlabel">Conditions</div>
@@ -1355,6 +1441,34 @@ function setupDragDrop() {
   });
 }
 
+const MC_COL = {'0':'#000000','1':'#0000aa','2':'#00aa00','3':'#00aaaa','4':'#aa0000','5':'#aa00aa','6':'#ffaa00','7':'#aaaaaa','8':'#555555','9':'#5555ff','a':'#55ff55','b':'#55ffff','c':'#ff5555','d':'#ff55ff','e':'#ffff55','f':'#ffffff'};
+function mcPreview(s) {
+  let color = '', b = false, it = false, u = false, st = false, html = '';
+  String(s || '').split(/(&#[0-9a-fA-F]{6}|&[0-9a-fA-Fk-oK-OrR])/).forEach(p => {
+    let m;
+    if((m = p.match(/^&#([0-9a-fA-F]{6})$/))) { color = '#' + m[1]; b = it = u = st = false; }
+    else if((m = p.match(/^&([0-9a-fA-Fk-oK-OrR])$/))) {
+      const c = m[1].toLowerCase();
+      if(MC_COL[c]) { color = MC_COL[c]; b = it = u = st = false; }
+      else if(c === 'l') b = true;
+      else if(c === 'o') it = true;
+      else if(c === 'n') u = true;
+      else if(c === 'm') st = true;
+      else if(c === 'r') { color = ''; b = it = u = st = false; }
+    } else if(p) {
+      const css = (color ? 'color:' + color + ';' : '') + (b ? 'font-weight:700;' : '') + (it ? 'font-style:italic;' : '')
+                + ((u || st) ? 'text-decoration:' + (u ? 'underline ' : '') + (st ? 'line-through' : '') + ';' : '');
+      html += css ? '<span style="' + css + '">' + esc(p) + '</span>' : esc(p);
+    }
+  });
+  return html;
+}
+function q(s) { return '"' + String(s).replace(/\\/g, '\\\\').replace(/"/g, '\\"') + '"'; }
+function setToggle(cbId, rowId, val) {
+  document.getElementById(cbId).checked = val;
+  document.getElementById(rowId).classList.toggle('on', val);
+}
+
 function generateYAML() {
   const debug  = document.getElementById('cbDebug').checked;
   const ttl    = document.getElementById('cacheTtl').value || '5';
@@ -1365,6 +1479,9 @@ function generateYAML() {
   const db     = document.getElementById('mysqlDb').value || 'placeholderoverride';
   const user   = document.getElementById('mysqlUser').value || 'root';
   const pass   = document.getElementById('mysqlPass').value || '';
+  const depth  = document.getElementById('maxDepth').value || '5';
+  const rvPh   = document.getElementById('cbRvPh').checked;
+  const rvCol  = document.getElementById('cbRvCol').checked;
 
   let y = '';
   y += '# ┌─────────────────────────────────────────────┐\n';
@@ -1379,10 +1496,16 @@ function generateYAML() {
   y += '    port: ' + port + '\n';
   y += '    database: ' + db + '\n';
   y += '    username: ' + user + '\n';
-  y += '    password: "' + pass + '"\n\n';
+  y += '    password: ' + q(pass) + '\n\n';
   y += '# ── Cache ──────────────────────────────────────\n';
   y += 'cache-ttl-seconds: ' + ttl + '\n';
   y += 'cache-max-size-per-player: ' + maxSz + '\n\n';
+  y += '# ── Nested placeholders ────────────────────────\n';
+  y += 'max-recursion-depth: ' + depth + '\n\n';
+  y += '# ── Return value ───────────────────────────────\n';
+  y += 'return-value:\n';
+  y += '  parse-placeholders: ' + rvPh + '\n';
+  y += '  colors: ' + rvCol + '\n\n';
   y += '# ── Debug ──────────────────────────────────────\n';
   y += 'debug: ' + debug + '\n\n';
 
@@ -1409,17 +1532,17 @@ function generateYAML() {
       const vc = r.conditions.filter(c => c.value.trim());
       y += '\n  # ' + sk + '\n';
       y += '  ' + sk + ':\n';
-      y += '    placeholder: "' + r.placeholder + '"\n';
+      y += '    placeholder: ' + q(r.placeholder) + '\n';
       y += '    priority: ' + r.priority + '\n';
       y += '    logic: "' + r.logic + '"\n';
-      y += '    return_value: "' + r.returnValue + '"\n';
+      y += '    return_value: ' + q(r.returnValue) + '\n';
       y += '    conditions:\n';
       vc.forEach((c,i) => {
         const ph = c.placeholder.trim() || r.placeholder;
         y += '      condition' + (i+1) + ':\n';
-        y += '        placeholder: "' + ph + '"\n';
+        y += '        placeholder: ' + q(ph) + '\n';
         y += '        type: "' + c.type + '"\n';
-        y += '        value: "' + c.value + '"\n';
+        y += '        value: ' + q(c.value) + '\n';
       });
     });
   }
@@ -1431,6 +1554,7 @@ function updatePreview() {
   if(pre) pre.innerHTML = highlight(generateYAML());
   updateProgress();
   validateConfig(true);
+  updateStatus(); syncA11y(); saveState();
 }
 
 function highlight(y) {
@@ -1472,10 +1596,23 @@ function validateConfig(silent = false) {
     else keys.add(sk);
     if(!r.placeholder) issues.push({type:'warn', msg:`Rule "${sk}" has no placeholder set.`});
     if(!r.returnValue.trim()) issues.push({type:'warn', msg:`Rule "${sk}" has no return value.`});
+    const inner = (r.placeholder || '').replace(/^%|%$/g, '');
+    const selfRef = inner ? '%override_' + inner + '%' : '';
+    if(selfRef && (r.returnValue.includes(selfRef) || r.conditions.some(c => (c.placeholder || '').trim() === selfRef)))
+      issues.push({type:'error', msg:`Rule "${sk}" points back to itself via ${selfRef} (circular reference). It will be stopped at runtime.`});
+    if((r.returnValue.match(/%/g) || []).length % 2 === 1)
+      issues.push({type:'warn', msg:`Rule "${sk}" has an odd number of % signs in its return value — a placeholder may be unclosed.`});
+    if(/&#[0-9a-fA-F]{6}/.test(r.returnValue))
+      issues.push({type:'info', msg:`Rule "${sk}" uses a hex color — it only works on 1.16+ servers.`});
+    if(!document.getElementById('cbRvPh').checked && /%[^%\s]+%/.test(r.returnValue))
+      issues.push({type:'info', msg:`Rule "${sk}" has a placeholder in its return value, but "Resolve placeholders" is off.`});
+    if(!document.getElementById('cbRvCol').checked && /&[0-9a-fk-or#]/i.test(r.returnValue))
+      issues.push({type:'info', msg:`Rule "${sk}" has color codes in its return value, but "Color codes" is off.`});
     const emptyConds = r.conditions.filter(c => !c.value.trim()).length;
     if(emptyConds > 0) issues.push({type:'info', msg:`Rule "${sk}" has ${emptyConds} empty condition(s) — these will be skipped.`});
   });
 
+  lastIssues = issues;
   if(!silent) {
     const el = document.getElementById('validateResults');
     if(!el) return;
@@ -1512,7 +1649,7 @@ function copyYAML() {
 
 function clearAll() {
   if(rules.length === 0) { showToast('○ No rules to clear', 'info'); return; }
-  showModal('Clear all rules?', `This will remove all ${rules.length} rule(s). This cannot be undone (Ctrl+Z only undoes single deletes).`, () => {
+  showModal('Clear all rules?', `This will remove all ${rules.length} rule(s). You can bring them back one at a time with Ctrl+Z.`, () => {
     deletedRuleStack = [...deletedRuleStack, ...rules];
     rules = [];
     renderRules(); updatePreview();
@@ -1555,6 +1692,12 @@ function parseAndImport(txt) {
     const sqlMatch = txt.match(/use-mysql:\s*(true|false)/);
     if(ttlMatch) document.getElementById('cacheTtl').value = ttlMatch[1];
     if(maxMatch) document.getElementById('cacheMax').value = maxMatch[1];
+    const depthMatch = txt.match(/max-recursion-depth:\s*(\d+)/);
+    const phMatch    = txt.match(/parse-placeholders:\s*(true|false)/);
+    const colMatch   = txt.match(/^[ \t]+colors:\s*(true|false)/m);
+    if(depthMatch) document.getElementById('maxDepth').value = depthMatch[1];
+    if(phMatch)  setToggle('cbRvPh',  'togRvPh',  phMatch[1]  === 'true');
+    if(colMatch) setToggle('cbRvCol', 'togRvCol', colMatch[1] === 'true');
     if(debugMatch) {
       const cb = document.getElementById('cbDebug');
       const row = document.getElementById('togDebug');
@@ -1583,7 +1726,7 @@ function parseAndImport(txt) {
           currentCond = null; condName = null; inCond = false;
         } else if(indent === 4 && currentObj) {
           const [k, ...rest] = trimmed.split(':');
-          const v = rest.join(':').trim().replace(/^"|"$/g,'');
+          const v = rest.join(':').trim().replace(/^"|"$/g,'').replace(/\\"/g,'"').replace(/\\\\/g,'\\');
           if(k === 'placeholder') currentObj.placeholder = v;
           else if(k === 'priority') currentObj.priority = parseInt(v)||0;
           else if(k === 'logic') currentObj.logic = v;
@@ -1597,7 +1740,7 @@ function parseAndImport(txt) {
           }
         } else if(indent === 8 && currentCond) {
           const [k, ...rest] = trimmed.split(':');
-          const v = rest.join(':').trim().replace(/^"|"$/g,'');
+          const v = rest.join(':').trim().replace(/^"|"$/g,'').replace(/\\"/g,'"').replace(/\\\\/g,'\\');
           if(k === 'placeholder') currentCond.placeholder = v;
           else if(k === 'type') currentCond.type = v;
           else if(k === 'value') currentCond.value = v;
@@ -1639,17 +1782,23 @@ function showModal(title, msg, cb) {
   modalCallback = cb;
   const m = document.getElementById('confirmModal');
   m.style.display = 'flex';
+  setTimeout(() => m.querySelector('.btn-ghost')?.focus(), 0);
   document.getElementById('modalConfirm').onclick = () => { closeModal(); if(modalCallback) modalCallback(); };
 }
 function closeModal() { document.getElementById('confirmModal').style.display = 'none'; }
 
 let toastTimer;
-function showToast(msg, type = 'success') {
+function showToast(msg, type = 'success', undo = false) {
   const t = document.getElementById('toast');
   t.textContent = msg;
-  t.className = 'toast toast-' + type + ' show';
+  if(undo) {
+    const b = document.createElement('button');
+    b.className = 'toast-undo'; b.textContent = 'Undo'; b.onclick = undoDelete;
+    t.appendChild(b);
+  }
+  t.className = 'toast toast-' + type + ' show' + (undo ? ' has-undo' : '');
   clearTimeout(toastTimer);
-  toastTimer = setTimeout(() => t.classList.remove('show'), 2800);
+  toastTimer = setTimeout(() => t.classList.remove('show'), undo ? 6000 : 2800);
 }
 
 function esc(s) {
@@ -1661,11 +1810,62 @@ function openImportModal() {
   setTimeout(() => document.getElementById('cardDownload').scrollIntoView({behavior:'smooth'}), 60);
 }
 
-['cacheTtl','cacheMax','mysqlHost','mysqlPort','mysqlDb','mysqlUser','mysqlPass']
+['cacheTtl','cacheMax','maxDepth','mysqlHost','mysqlPort','mysqlDb','mysqlUser','mysqlPass']
   .forEach(id => { const el = document.getElementById(id); if(el) el.addEventListener('input', updatePreview); });
 
+/* ── UX layer: a11y, live status, autosave ── */
+let lastIssues = [];
+const KB_SEL = '.section-header,.toggle-row,.preset,.rule-header-text,.rule-enabled-toggle';
+function kbdify() {
+  document.querySelectorAll(KB_SEL).forEach(el => {
+    el.tabIndex = 0;
+    el.setAttribute('role', el.classList.contains('toggle-row') ? 'switch' : 'button');
+  });
+  syncA11y();
+}
+function syncA11y() {
+  document.querySelectorAll('.toggle-row').forEach(t => t.setAttribute('aria-checked', t.classList.contains('on')));
+  document.querySelectorAll('.section').forEach(sec => sec.querySelector('.section-header')?.setAttribute('aria-expanded', sec.classList.contains('open')));
+}
+document.addEventListener('keydown', e => {
+  if((e.key === 'Enter' || e.key === ' ') && e.target.matches?.(KB_SEL)) { e.preventDefault(); e.target.click(); }
+});
+function updateStatus() {
+  const p = document.getElementById('statusPill'); if(!p) return;
+  const er = lastIssues.filter(i => i.type === 'error').length, w = lastIssues.filter(i => i.type === 'warn').length;
+  p.className = 'status-pill' + (er ? ' err' : w ? ' warn' : '');
+  p.textContent = er ? `✕ ${er} error${er > 1 ? 's' : ''}` : w ? `⚠ ${w} warning${w > 1 ? 's' : ''}` : '✓ Valid';
+}
+const STORE_KEY = 'mpo-config-builder';
+const STORE_FIELDS = ['cacheTtl','cacheMax','maxDepth','mysqlHost','mysqlPort','mysqlDb','mysqlUser']; // password is never saved
+const STORE_TOGGLES = [['cbRvPh','togRvPh'],['cbRvCol','togRvCol'],['cbDebug','togDebug'],['cbMySQL','togMySQL']];
+function saveState() {
+  try {
+    localStorage.setItem(STORE_KEY, JSON.stringify({
+      rules, ruleId,
+      f: Object.fromEntries(STORE_FIELDS.map(id => [id, document.getElementById(id).value])),
+      c: Object.fromEntries(STORE_TOGGLES.map(([cb]) => [cb, document.getElementById(cb).checked]))
+    }));
+  } catch(e) {}
+}
+function loadState() {
+  try {
+    const st = JSON.parse(localStorage.getItem(STORE_KEY) || 'null'); if(!st) return;
+    rules = st.rules || []; ruleId = st.ruleId || 0;
+    STORE_FIELDS.forEach(id => { if(st.f?.[id] !== undefined) document.getElementById(id).value = st.f[id]; });
+    STORE_TOGGLES.forEach(([cb, row]) => { if(st.c?.[cb] !== undefined) setToggle(cb, row, st.c[cb]); });
+    toggleMySQLSection();
+    if(rules.length) setTimeout(() => showToast('Restored your last session', 'info'), 300);
+  } catch(e) {}
+}
+document.getElementById('confirmModal').setAttribute('role', 'dialog');
+document.getElementById('confirmModal').setAttribute('aria-modal', 'true');
+document.getElementById('toast').setAttribute('role', 'status');
+
+loadState();
 renderRules();
 updatePreview();
+kbdify();
 </script>
 </body>
 </html>
